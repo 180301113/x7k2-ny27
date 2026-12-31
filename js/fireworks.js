@@ -331,7 +331,7 @@
 
     function shellHeart(palette, count, radius) {
       var n = Math.round(count * density);
-      var drag = 1.5, grav = 52, life = 1.9;
+      var drag = 1.5, grav = 52, life = 2.4;
       var eff = (1 - Math.exp(-drag * life)) / drag;
       var K = radius * 1.1 / eff;
       for (var i = 0; i < n; i++) {
@@ -345,7 +345,7 @@
         add(hx * k, hy * k, {
           drag: drag, grav: grav, life: life * rnd(0.9, 1.08),
           size: rnd(2.3, 3.2) * sc, c: c, twAmp: 0.25, twFreq: rnd(2.5, 6),
-          tail: 1.2, oy: -0.41 * radius
+          tail: 1.05, oy: -0.41 * radius
         });
       }
       var g = Math.round(26 * density);
@@ -372,7 +372,7 @@
     } else if (type === 'glitter') {
       shellGlitter(pal, 120 * sizeMul, baseR);
     } else if (type === 'heart') {
-      shellHeart(pal, 120 * sizeMul, baseR);
+      shellHeart(pal, 165 * sizeMul, baseR);
     } else {
       shellPeony(pal, 140 * sizeMul, baseR);
     }

@@ -276,26 +276,46 @@
       { t: 15.60, fn: cueText(mid[1] || mid[0], 0.38, 0.82, 1.5, 1.6, 1.1, 'mid') },
       { t: 16.50, fn: cueLaunch(0.18, 0.36, { type: 'peony', palette: 'rose', size: 0.95 }) },
       { t: 17.00, fn: cueLaunch(0.82, 0.30, { type: 'chrysanthemum', palette: 'cyan', size: 0.95 }) },
-      { t: 17.50, fn: cueLaunch(0.30, 0.23, { type: 'glitter', palette: 'white', size: 0.8 }) },
-      { t: 18.00, fn: cueLaunch(0.75, 0.42, { type: 'willow', palette: 'gold', size: 0.9 }) },
-      { t: 18.60, fn: cueLaunch(0.55, 0.21, { type: 'ring', palette: 'white', size: 0.85 }) },
-      { t: 19.10, fn: cueLaunch(0.24, 0.44, { type: 'peony', palette: 'cyan', size: 0.9 }) },
-      { t: 19.75, fn: cueLaunch(0.50, 0.34, heart
-        ? { type: 'heart', palette: 'rose', size: 1.25, big: true }
-        : { type: 'chrysanthemum', palette: 'gold', size: 1.05, big: true }) },
-      /* 终章 */
-      { t: 20.85, fn: cueLaunch(0.22, 0.30, { type: 'peony', palette: 'gold', size: 1.1, big: true }) },
-      { t: 21.00, fn: cueLaunch(0.78, 0.28, { type: 'peony', palette: 'rose', size: 1.1, big: true }) },
-      { t: 21.15, fn: cueLaunch(0.50, 0.23, { type: 'chrysanthemum', palette: 'gold', size: 1.15, big: true }) },
-      { t: 21.30, fn: cueLaunch(0.35, 0.34, { type: 'ring', palette: 'lilac', size: 1.05 }) },
-      { t: 21.45, fn: cueLaunch(0.65, 0.32, { type: 'glitter', palette: 'white', size: 1.0 }) },
-      { t: 21.95, fn: cueLaunch(0.10, 0.40, { type: 'willow', palette: 'gold', size: 0.95 }) },
-      { t: 22.10, fn: cueLaunch(0.90, 0.40, { type: 'willow', palette: 'gold', size: 0.95 }) },
+      { t: 17.50, fn: cueLaunch(0.30, 0.23, { type: 'glitter', palette: 'white', size: 0.8 }) }
+    ];
+
+    if (heart) {
+      /* 爱心彩蛋版：约 19.8s 绽放玫瑰金爱心，给它留一段专属的干净天空（约到 21.6s），再进终章 */
+      list.push(
+        { t: 17.95, fn: cueLaunch(0.85, 0.62, { type: 'willow', palette: 'gold', size: 0.9 }) },
+        { t: 18.85, fn: cueLaunch(0.50, 0.36, { type: 'heart', palette: 'rose', size: 1.35, big: true }) },
+        /* 终章 */
+        { t: 21.45, fn: cueLaunch(0.22, 0.30, { type: 'peony', palette: 'gold', size: 1.1, big: true }) },
+        { t: 21.60, fn: cueLaunch(0.78, 0.28, { type: 'peony', palette: 'rose', size: 1.1, big: true }) },
+        { t: 21.75, fn: cueLaunch(0.50, 0.23, { type: 'chrysanthemum', palette: 'gold', size: 1.15, big: true }) },
+        { t: 21.90, fn: cueLaunch(0.35, 0.34, { type: 'ring', palette: 'lilac', size: 1.05 }) },
+        { t: 22.05, fn: cueLaunch(0.65, 0.32, { type: 'glitter', palette: 'white', size: 1.0 }) },
+        { t: 22.55, fn: cueLaunch(0.10, 0.42, { type: 'willow', palette: 'gold', size: 0.95 }) },
+        { t: 22.75, fn: cueLaunch(0.90, 0.42, { type: 'willow', palette: 'gold', size: 0.95 }) }
+      );
+    } else {
+      list.push(
+        { t: 18.00, fn: cueLaunch(0.75, 0.42, { type: 'willow', palette: 'gold', size: 0.9 }) },
+        { t: 18.60, fn: cueLaunch(0.55, 0.21, { type: 'ring', palette: 'white', size: 0.85 }) },
+        { t: 19.10, fn: cueLaunch(0.24, 0.44, { type: 'peony', palette: 'cyan', size: 0.9 }) },
+        { t: 19.75, fn: cueLaunch(0.50, 0.34, { type: 'chrysanthemum', palette: 'gold', size: 1.05, big: true }) },
+        /* 终章 */
+        { t: 20.85, fn: cueLaunch(0.22, 0.30, { type: 'peony', palette: 'gold', size: 1.1, big: true }) },
+        { t: 21.00, fn: cueLaunch(0.78, 0.28, { type: 'peony', palette: 'rose', size: 1.1, big: true }) },
+        { t: 21.15, fn: cueLaunch(0.50, 0.23, { type: 'chrysanthemum', palette: 'gold', size: 1.15, big: true }) },
+        { t: 21.30, fn: cueLaunch(0.35, 0.34, { type: 'ring', palette: 'lilac', size: 1.05 }) },
+        { t: 21.45, fn: cueLaunch(0.65, 0.32, { type: 'glitter', palette: 'white', size: 1.0 }) },
+        { t: 21.95, fn: cueLaunch(0.10, 0.40, { type: 'willow', palette: 'gold', size: 0.95 }) },
+        { t: 22.10, fn: cueLaunch(0.90, 0.40, { type: 'willow', palette: 'gold', size: 0.95 }) }
+      );
+    }
+
+    list.push(
       { t: 22.30, fn: cueText(finale, 0.42, 0.90, 1.7, 2.6, 1.2, 'finale') },
       { t: 25.00, fn: cueLaunch(0.14, 0.63, { type: 'willow', palette: 'gold', size: 0.85 }) },
       { t: 25.80, fn: cueLaunch(0.86, 0.63, { type: 'willow', palette: 'gold', size: 0.85 }) },
       { t: 27.60, fn: function () { showCard(); } }
-    ];
+    );
     list.sort(function (a, b) { return a.t - b.t; });
     return list;
   }
