@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>新年快乐 · 2027</title>
+<meta name="description" content="一份来自星河的新年祝福，轻触屏幕，为你放一场烟花。">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050718">
+<!-- 分享卡片：部署后把 og:url 改成你的页面地址，og:image 改成“你的地址 + assets/cover.png” -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="新年快乐 · 2027">
+<meta property="og:description" content="轻触屏幕，为你放一场星河烟花。">
+<meta property="og:url" content="">
+<meta property="og:image" content="assets/cover.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b22'/%3E%3Cpath d='M32 8 L37 27 L56 32 L37 37 L32 56 L27 37 L8 32 L27 27 Z' fill='%23ffd88a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="bgfallback" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+
+  <button id="soundBtn" type="button" aria-label="声音开关" aria-pressed="true">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4z" fill="currentColor" stroke="none"/>
+      <g class="waves">
+        <path d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4"/>
+        <path d="M18 6.4a8 8 0 0 1 0 11.2"/>
+      </g>
+      <g class="slash">
+        <path d="M15.5 9.5l5 5"/>
+        <path d="M20.5 9.5l-5 5"/>
+      </g>
+    </svg>
+  </button>
+
+  <div id="countdown" aria-hidden="true"><span id="countNum"></span></div>
+
+  <section id="gate">
+    <p class="gate-kicker">有一份新年祝福</p>
+    <div class="gate-year js-year">2027</div>
+    <p class="gate-hint">轻触屏幕 · 开启烟花</p>
+  </section>
+
+  <section id="card" hidden>
+    <div class="card-inner">
+      <div class="card-orn rv"><span>✦</span><i></i><em class="js-year">2027</em><i></i><span>✦</span></div>
+      <p id="cardTo" class="card-to rv" hidden></p>
+      <div id="cardMsg" class="card-msg"></div>
+      <p id="cardFrom" class="card-from rv" hidden></p>
+      <button id="replayBtn" class="rv" type="button">再放一次</button>
+    </div>
+  </section>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/fireworks.js"></script>
+  <script src="js/textfireworks.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
