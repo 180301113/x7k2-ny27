@@ -41,6 +41,43 @@ window.NY_CONFIG = {
 
 保存后刷新即可，不需要构建。
 
+> 如果不想让称呼 / 祝福语 / 署名出现在公开仓库里，请用下面的「加密专属链接」方式：
+> `js/config.js` 只保留公开的默认祝福，个人文字加密存放在 `js/private.enc.js`，只有带密钥的链接能看到。
+
+## 把祝福语藏进专属链接（加密）
+
+`js/private.enc.js` 里存放的是**加密后的个人祝福**（AES-GCM + PBKDF2），仓库和 git 历史里都没有明文。
+分享链接形如：
+
+```
+https://<你的用户名>.github.io/<仓库名>/?k=<密钥>
+```
+
+- 带 `?k=密钥` 打开 → 解密成功，贺卡显示个人称呼 / 祝福语 / 署名。
+- 不带密钥、或密钥不对 → 显示 `js/config.js` 里的公开默认祝福，一切正常播放。
+- 密钥只存在于你发出的链接里；**别把密钥写进仓库、README 或 commit**，也别把链接贴到公开场合。
+- 拿到完整链接的人（以及查看网页源码的人）可以看到解密后的文字——这是「只给拿到链接的人看」能做到的极限。
+
+重新生成密文（Node 18+，无需安装依赖）：
+
+```bash
+# 1) 局部私密文件（不要提交到仓库）：private-payload.json
+# {
+#   "to": "", "from": "",
+#   "message": ["第一行", "第二行"],
+#   "heartFirework": false
+# }
+
+# 2) 生成一个新密钥（会把旧链接作废）
+node tools/encrypt.mjs --new-key
+
+# 3) 加密写入 js/private.enc.js，然后提交并推送
+node tools/encrypt.mjs --payload private-payload.json --key <密钥> --out js/private.enc.js
+```
+
+注意：`private-payload.json` 与密钥请放在仓库目录之外（或加入 `.gitignore`），不要提交。
+一旦改了密钥，需要把新链接重新发给对方。
+
 ## 本地预览
 
 - 直接双击 `index.html`；或
@@ -68,13 +105,14 @@ window.NY_CONFIG = {
 
 ## 隐私提醒（重要）
 
-- 仓库是**公开**的：`js/config.js` 里的称呼、祝福语、署名会随仓库一起公开——任何人逛到你的 GitHub 主页 / 仓库列表都能看到这个仓库和其中的文字。
-- 页面本身加了 `noindex` 和 `robots.txt`，搜索引擎基本不会收录；链接也不可猜测，但仍然属于「知道链接就能访问」。
-- 如果希望源码里的文字也不公开：
-  - 有 GitHub Pro（或学生包）时，可改用**私密仓库**开 Pages，步骤相同；
-  - 或用 Cloudflare Pages / Netlify 连接私密仓库部署（国内访问稳定性不如 GitHub Pages，需自行测试）；
-  - 也可以把文字写得含蓄一些（昵称、缩写），不写全名。
-- 只把链接发给想发的人。
+- 仓库是**公开**的。目前个人祝福文字只以密文形式存放在 `js/private.enc.js`，没有密钥无法读出，git 历史里也没有明文；
+  `js/config.js` 里只有公开的默认祝福。
+- 带 `?k=密钥` 的完整链接就是「钥匙」：**谁拿到完整链接，谁就能看到贺卡上的文字**（包括查看页面源码）。
+  只把链接发给想发的人，不要把密钥或链接贴到公开场合，也不要把 `private-payload.json` / 密钥提交进仓库。
+- 页面本身加了 `noindex` 和 `robots.txt`，搜索引擎基本不会收录。
+- 如果希望连「没有密钥时看到的默认页」都换成别的内容，改 `js/config.js` 即可。
+- 若要更彻底地隐藏（连密文和页面都不想公开）：需要 GitHub Pro（或学生包）用私密仓库开 Pages；
+  或改用 Cloudflare Pages / Netlify 连接私密仓库部署（国内访问稳定性不如 GitHub Pages，需自行测试）。
 
 ## 技术说明
 
@@ -87,12 +125,14 @@ window.NY_CONFIG = {
 ```
 index.html
 css/style.css
-js/config.js          ← 你唯一需要改的文件
-js/main.js            ← 时间线编排 / 交互 / DOM
+js/config.js          ← 公开默认配置（无密钥时显示的祝福）
+js/private.enc.js     ← 加密后的个人祝福（由 tools/encrypt.mjs 生成，无密钥不可读）
+js/main.js            ← 时间线编排 / 交互 / DOM / 解密专属链接
 js/engine.js          ← WebGL 渲染 + Canvas 2D 降级
 js/fireworks.js       ← 粒子、火箭、花型
 js/textfireworks.js   ← 粒子文字烟花
 js/audio.js           ← WebAudio 合成音效
+tools/encrypt.mjs     ← 生成加密个人祝福的小工具（Node 18+）
 assets/cover.png      ← 分享缩略图（og:image）
 robots.txt
 docs/superpowers/specs/2026-12-31-newyear-2027-card-design.md  ← 设计文档

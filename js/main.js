@@ -81,6 +81,60 @@
     soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
   }
 
+  /* ---------------- 加密的个人祝福（密钥在分享链接的 ?k= 参数里） ---------------- */
+
+  function b64ToBytes(b64) {
+    var bin = atob(b64), n = bin.length, u8 = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+
+  function getLinkKey() {
+    var m = /[?&]k=([^&#]*)/.exec(location.search);
+    if (!m) return '';
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+
+  /* 链接里带 k、且页面里有密文时尝试解密；没有密钥 / 密钥不对 / 环境不支持都静默回退到公开默认配置 */
+  function loadPrivateConfig() {
+    return new Promise(function (resolve) {
+      var enc = window.NY_PRIVATE;
+      var key = getLinkKey();
+      var c = window.crypto;
+      if (!enc || !key || !c || !c.subtle || typeof TextEncoder === 'undefined' || typeof TextDecoder === 'undefined') {
+        resolve(null);
+        return;
+      }
+      try {
+        c.subtle.importKey('raw', new TextEncoder().encode(key), 'PBKDF2', false, ['deriveKey']).then(function (base) {
+          return c.subtle.deriveKey(
+            { name: 'PBKDF2', salt: b64ToBytes(enc.salt), iterations: enc.iter || 120000, hash: 'SHA-256' },
+            base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+          );
+        }).then(function (aes) {
+          return c.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(enc.iv) }, aes, b64ToBytes(enc.data));
+        }).then(function (buf) {
+          var obj = JSON.parse(new TextDecoder().decode(buf));
+          resolve(obj && typeof obj === 'object' ? obj : null);
+        }).catch(function () { resolve(null); });
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  function applyPrivate(obj) {
+    if (!obj) return;
+    if (typeof obj.to === 'string') CFG.to = obj.to;
+    if (typeof obj.from === 'string') CFG.from = obj.from;
+    if (Array.isArray(obj.message) && obj.message.length) CFG.message = obj.message;
+    if (typeof obj.heartFirework === 'boolean') CFG.heartFirework = obj.heartFirework;
+    if (obj.texts && typeof obj.texts === 'object') {
+      CFG.texts = CFG.texts || {};
+      if (typeof obj.texts.intro === 'string') CFG.texts.intro = obj.texts.intro;
+      if (Array.isArray(obj.texts.mid) && obj.texts.mid.length) CFG.texts.mid = obj.texts.mid;
+      if (typeof obj.texts.finale === 'string') CFG.texts.finale = obj.texts.finale;
+    }
+  }
+
   /* ---------------- 引擎 ---------------- */
 
   function density() {
@@ -543,17 +597,9 @@
     cues = buildCues();
     bindInput();
 
-    if (params.seek != null) {
-      /* 截图 / 调试：直接跳到时间线某一时刻 */
-      state = 'show';
-      gate.classList.add('hide');
-      showT = parseFloat(params.seek) || 0;
-      cueIdx = 0;
-    }
-
     /* 调试句柄（不影响正常使用） */
     window.__NY = {
-      fw: fw, textFw: textFw,
+      fw: fw, textFw: textFw, cfg: CFG,
       get engine() { return engine; },
       get state() { return state; },
       get showT() { return showT; },
@@ -561,8 +607,23 @@
       get quality() { return quality; }
     };
 
-    lastNow = performance.now();
-    requestAnimationFrame(frame);
+    /* 带 ?k= 密钥的专属链接：先解密个人祝福，再开始时间线；密钥不对或无密钥则用公开默认配置 */
+    loadPrivateConfig().then(function (obj) {
+      if (obj) {
+        applyPrivate(obj);
+        applyConfig();
+        if (state === 'gate') cues = buildCues();
+      }
+      if (params.seek != null) {
+        /* 截图 / 调试：直接跳到时间线某一时刻 */
+        state = 'show';
+        gate.classList.add('hide');
+        showT = parseFloat(params.seek) || 0;
+        cueIdx = 0;
+      }
+      lastNow = performance.now();
+      requestAnimationFrame(frame);
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
